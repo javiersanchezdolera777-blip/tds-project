@@ -23,9 +23,15 @@ Aquí vamos apuntando las decisiones según las tomamos.
 
 - Nadie sube directo a `main`. Cada tarea va en su rama (`feature/...` o `docs/...`) y se mergea con pull request.
 
-## Pendiente de decidir
+## Repositorios
 
-- Métodos de las interfaces de los repositorios.
-- Si los gastos de una cuenta compartida cuentan también para las alertas y gráficos personales.
-- Al importar una cuenta compartida que no existe, cómo saber quiénes son sus miembros.
-- Dónde se crean las categorías predefinidas.
+- Actualizar o borrar un elemento que no existe lanza `ElementoNoEncontradoException` en vez de ignorarlo (diseño por contrato).
+
+## Cuentas compartidas
+
+- En las alertas y gráficas personales solo cuenta la parte del gasto que le toca a cada usuario (100 € entre 4 son 25 € para cada uno).
+- Al importar una cuenta compartida que no existe, si no se puede identificar a todos sus miembros, se pide confirmación antes de crear usuarios.
+
+## Categorías
+
+- Las categorías predefinidas se crean al iniciar la base de datos si no existen. Llevan el atributo `predefinida` y no se pueden editar ni borrar.
