@@ -1,12 +1,27 @@
 package tds.gastos.vista;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.function.Function;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javafx.application.Platform;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import tds.gastos.Configuracion;
+import tds.gastos.adapters.repository.exceptions.ElementoNoEncontradoException;
+import tds.gastos.adapters.repository.exceptions.ErrorPersistenciaException;
+import tds.gastos.negocio.controladores.ControladorGastos;
+import tds.gastos.negocio.modelo.Gasto;
 
 /**
  * Controlador de la ventana principal (tabla de gastos).
@@ -14,32 +29,106 @@ import javafx.scene.control.TableView;
 public class VentanaPrincipalController {
 
     private static final Logger log = LogManager.getLogger();
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    @FXML private TableView<?> tablaGastos;
-    @FXML private TableColumn<?, ?> colFecha;
-    @FXML private TableColumn<?, ?> colCantidad;
-    @FXML private TableColumn<?, ?> colCategoria;
-    @FXML private TableColumn<?, ?> colDescripcion;
+    @FXML private TableView<Gasto> tablaGastos;
+    @FXML private TableColumn<Gasto, LocalDateTime> colFecha;
+    @FXML private TableColumn<Gasto, Double> colCantidad;
+    @FXML private TableColumn<Gasto, String> colCategoria;
+    @FXML private TableColumn<Gasto, String> colDescripcion;
+    @FXML private Button botonEditar;
+    @FXML private Button botonBorrar;
+
+    private final Configuracion configuracion = Configuracion.getInstancia();
+    private final ControladorGastos controlador = configuracion.getControladorGastos();
 
     // JavaFX lo llama solo después de cargar el FXML
     @FXML
     private void initialize() {
-        log.info("Ventana principal cargada");
+        configurarTabla();
+        actualizarTabla();
+    }
+
+    private void configurarTabla() {
+        // Qué dato del gasto va en cada columna
+        colFecha.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue().getFecha()));
+        colCantidad.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue().getImporte()));
+        colCategoria.setCellValueFactory(
+                fila -> new ReadOnlyObjectWrapper<>(fila.getValue().getCategoria().getNombre()));
+        colDescripcion.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue().getDescripcion()));
+
+        // Cómo se escribe. La columna guarda la fecha y el número, así ordena bien
+        colFecha.setCellFactory(columna -> celdaConFormato(FORMATO_FECHA::format));
+        colCantidad.setCellFactory(columna -> celdaConFormato(importe -> String.format("%.2f €", importe)));
+
+        tablaGastos.setPlaceholder(new Label("Todavía no hay gastos"));
+
+        // Editar y Borrar solo se pueden pulsar con un gasto seleccionado
+        BooleanBinding sinSeleccion = tablaGastos.getSelectionModel().selectedItemProperty().isNull();
+        botonEditar.disableProperty().bind(sinSeleccion);
+        botonBorrar.disableProperty().bind(sinSeleccion);
+
+        // Doble clic en una fila para editarla
+        tablaGastos.setRowFactory(tabla -> {
+            TableRow<Gasto> fila = new TableRow<>();
+            fila.setOnMouseClicked(evento -> {
+                if (evento.getClickCount() == 2 && !fila.isEmpty()) {
+                    editarGasto();
+                }
+            });
+            return fila;
+        });
+    }
+
+    private <T> TableCell<Gasto, T> celdaConFormato(Function<T, String> formato) {
+        return new TableCell<>() {
+            @Override
+            protected void updateItem(T valor, boolean vacia) {
+                super.updateItem(valor, vacia);
+                setText(vacia || valor == null ? null : formato.apply(valor));
+            }
+        };
+    }
+
+    private void actualizarTabla() {
+        try {
+            tablaGastos.getItems().setAll(controlador.getGastos());
+            tablaGastos.sort(); // mantiene el orden si el usuario ha pulsado una columna
+        } catch (ErrorPersistenciaException e) {
+            log.error("Error al leer los gastos", e);
+            Dialogos.mostrarError("No se han podido leer los gastos.");
+        }
     }
 
     @FXML
     private void nuevoGasto() {
-        log.info("Nuevo gasto (pendiente)");
+        configuracion.getSceneManager().showNuevoGasto();
+        actualizarTabla();
     }
 
     @FXML
     private void editarGasto() {
-        log.info("Editar gasto (pendiente)");
+        configuracion.getSceneManager().showEditarGasto(tablaGastos.getSelectionModel().getSelectedItem());
+        actualizarTabla();
     }
 
     @FXML
     private void borrarGasto() {
-        log.info("Borrar gasto (pendiente)");
+        Gasto gasto = tablaGastos.getSelectionModel().getSelectedItem();
+        String pregunta = String.format("¿Borrar el gasto de %.2f € en %s del %s?",
+                gasto.getImporte(), gasto.getCategoria().getNombre(), FORMATO_FECHA.format(gasto.getFecha()));
+        if (!Dialogos.confirmar(pregunta)) {
+            return;
+        }
+        try {
+            controlador.borrarGasto(gasto.getId());
+        } catch (ElementoNoEncontradoException e) {
+            Dialogos.mostrarError("Ese gasto ya no existe.");
+        } catch (ErrorPersistenciaException e) {
+            log.error("Error al borrar el gasto", e);
+            Dialogos.mostrarError("No se ha podido borrar el gasto.");
+        }
+        actualizarTabla();
     }
 
     @FXML

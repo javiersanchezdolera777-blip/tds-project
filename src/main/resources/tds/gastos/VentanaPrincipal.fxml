@@ -28,7 +28,7 @@
       <TableView fx:id="tablaGastos">
          <columns>
             <TableColumn fx:id="colFecha" text="Fecha" prefWidth="120.0" />
-            <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="100.0" />
+            <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="100.0" style="-fx-alignment: CENTER-RIGHT;" />
             <TableColumn fx:id="colCategoria" text="Categoría" prefWidth="150.0" />
             <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="400.0" />
          </columns>
@@ -42,8 +42,8 @@
    <bottom>
       <HBox spacing="10.0">
          <Button text="Nuevo gasto" onAction="#nuevoGasto" />
-         <Button text="Editar" onAction="#editarGasto" />
-         <Button text="Borrar" onAction="#borrarGasto" />
+         <Button fx:id="botonEditar" text="Editar" onAction="#editarGasto" />
+         <Button fx:id="botonBorrar" text="Borrar" onAction="#borrarGasto" />
          <padding>
             <Insets top="10.0" right="10.0" bottom="10.0" left="10.0" />
          </padding>
