@@ -34,4 +34,4 @@ Aquí vamos apuntando las decisiones según las tomamos.
 
 ## Categorías
 
-- Las categorías predefinidas se crean al iniciar la base de datos si no existen. Llevan el atributo `predefinida` y no se pueden editar ni borrar.
+- Las categorías predefinidas las crea `ControladorGastos` al arrancar, solo si no existen. Así funciona igual con SQLite y en memoria. Llevan el atributo `predefinida` y no se pueden editar ni borrar.
