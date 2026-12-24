@@ -2,6 +2,7 @@ package tds.gastos.vista;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.function.Function;
 
 import org.apache.logging.log4j.LogManager;
@@ -25,7 +26,7 @@ import tds.gastos.negocio.modelo.FiltroGastos;
 import tds.gastos.negocio.modelo.Gasto;
 
 /**
- * Controlador de la ventana principal: la tabla de gastos y los paneles de filtros y gráficos.
+ * Controlador de la ventana principal: la tabla de gastos y los paneles de filtros, gráficos y calendario.
  */
 public class VentanaPrincipalController {
 
@@ -42,6 +43,7 @@ public class VentanaPrincipalController {
     // JavaFX rellena estos campos con los controladores de los fx:include
     @FXML private PanelFiltrosController panelFiltrosController;
     @FXML private PanelGraficosController panelGraficosController;
+    @FXML private PanelCalendarioController panelCalendarioController;
 
     private final Label avisoTablaVacia = new Label();
 
@@ -97,15 +99,17 @@ public class VentanaPrincipalController {
         };
     }
 
-    // La tabla y los gráficos muestran siempre los gastos del mismo filtro
+    // La tabla, los gráficos y el calendario muestran siempre los gastos del mismo filtro
     private void actualizarVistas() {
         FiltroGastos filtro = panelFiltrosController.filtroProperty().get();
         avisoTablaVacia.setText(filtro.estaVacio()
                 ? "Todavía no hay gastos" : "Ningún gasto cumple los filtros");
         try {
-            tablaGastos.getItems().setAll(controlador.getGastos(filtro));
+            List<Gasto> gastos = controlador.getGastos(filtro);
+            tablaGastos.getItems().setAll(gastos);
             tablaGastos.sort(); // mantiene el orden si el usuario ha pulsado una columna
             panelGraficosController.mostrar(controlador.getTotalPorCategoria(filtro));
+            panelCalendarioController.mostrar(gastos);
         } catch (ErrorPersistenciaException e) {
             log.error("Error al leer los gastos", e);
             Dialogos.mostrarError("No se han podido leer los gastos.");

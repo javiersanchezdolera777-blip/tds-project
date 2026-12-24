@@ -21,6 +21,13 @@ public final class Dialogos {
         alerta.showAndWait();
     }
 
+    public static void mostrarInformacion(String titulo, String mensaje) {
+        Alert alerta = new Alert(AlertType.INFORMATION, mensaje);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(titulo);
+        alerta.showAndWait();
+    }
+
     public static boolean confirmar(String mensaje) {
         Alert alerta = new Alert(AlertType.CONFIRMATION, mensaje);
         alerta.setHeaderText(null);
