@@ -18,6 +18,7 @@ Aquí vamos apuntando las decisiones según las tomamos.
 - JavaFX 21 para la interfaz y SQLite con JDBC para guardar los datos.
 - Guava para las precondiciones (diseño por contrato).
 - log4j para los logs.
+- CalendarFX 11.12.7 para el calendario, porque las versiones 12 piden un JavaFX más nuevo.
 
 ## Forma de trabajar
 
