@@ -12,6 +12,7 @@ import tds.gastos.adapters.repository.exceptions.ElementoExistenteException;
 import tds.gastos.adapters.repository.exceptions.ElementoNoEncontradoException;
 import tds.gastos.adapters.repository.exceptions.ErrorPersistenciaException;
 import tds.gastos.negocio.modelo.Categoria;
+import tds.gastos.negocio.modelo.FiltroGastos;
 import tds.gastos.negocio.modelo.Gasto;
 
 /**
@@ -38,6 +39,14 @@ public class ControladorGastos {
     public List<Gasto> getGastos() throws ErrorPersistenciaException {
         return gastoRepository.getGastos().stream()
                 .sorted(Comparator.comparing(Gasto::getFecha).reversed())
+                .toList();
+    }
+
+    /** Devuelve solo los gastos que cumplen el filtro, en el mismo orden. */
+    public List<Gasto> getGastos(FiltroGastos filtro) throws ErrorPersistenciaException {
+        Preconditions.checkNotNull(filtro, "El filtro no puede ser nulo");
+        return getGastos().stream()
+                .filter(filtro::cumple)
                 .toList();
     }
 
