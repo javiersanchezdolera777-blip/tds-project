@@ -21,6 +21,7 @@ import tds.gastos.Configuracion;
 import tds.gastos.adapters.repository.exceptions.ElementoNoEncontradoException;
 import tds.gastos.adapters.repository.exceptions.ErrorPersistenciaException;
 import tds.gastos.negocio.controladores.ControladorGastos;
+import tds.gastos.negocio.modelo.FiltroGastos;
 import tds.gastos.negocio.modelo.Gasto;
 
 /**
@@ -38,6 +39,10 @@ public class VentanaPrincipalController {
     @FXML private TableColumn<Gasto, String> colDescripcion;
     @FXML private Button botonEditar;
     @FXML private Button botonBorrar;
+    // JavaFX rellena este campo con el controlador del fx:include "panelFiltros"
+    @FXML private PanelFiltrosController panelFiltrosController;
+
+    private final Label avisoTablaVacia = new Label();
 
     private final Configuracion configuracion = Configuracion.getInstancia();
     private final ControladorGastos controlador = configuracion.getControladorGastos();
@@ -46,6 +51,7 @@ public class VentanaPrincipalController {
     @FXML
     private void initialize() {
         configurarTabla();
+        panelFiltrosController.filtroProperty().addListener((obs, antes, ahora) -> actualizarTabla());
         actualizarTabla();
     }
 
@@ -61,7 +67,7 @@ public class VentanaPrincipalController {
         colFecha.setCellFactory(columna -> celdaConFormato(FORMATO_FECHA::format));
         colCantidad.setCellFactory(columna -> celdaConFormato(importe -> String.format("%.2f €", importe)));
 
-        tablaGastos.setPlaceholder(new Label("Todavía no hay gastos"));
+        tablaGastos.setPlaceholder(avisoTablaVacia);
 
         // Editar y Borrar solo se pueden pulsar con un gasto seleccionado
         BooleanBinding sinSeleccion = tablaGastos.getSelectionModel().selectedItemProperty().isNull();
@@ -91,8 +97,11 @@ public class VentanaPrincipalController {
     }
 
     private void actualizarTabla() {
+        FiltroGastos filtro = panelFiltrosController.filtroProperty().get();
+        avisoTablaVacia.setText(filtro.estaVacio()
+                ? "Todavía no hay gastos" : "Ningún gasto cumple los filtros");
         try {
-            tablaGastos.getItems().setAll(controlador.getGastos());
+            tablaGastos.getItems().setAll(controlador.getGastos(filtro));
             tablaGastos.sort(); // mantiene el orden si el usuario ha pulsado una columna
         } catch (ErrorPersistenciaException e) {
             log.error("Error al leer los gastos", e);
@@ -103,12 +112,18 @@ public class VentanaPrincipalController {
     @FXML
     private void nuevoGasto() {
         configuracion.getSceneManager().showNuevoGasto();
-        actualizarTabla();
+        trasCerrarFormulario();
     }
 
     @FXML
     private void editarGasto() {
         configuracion.getSceneManager().showEditarGasto(tablaGastos.getSelectionModel().getSelectedItem());
+        trasCerrarFormulario();
+    }
+
+    // En el formulario también se pueden crear categorías
+    private void trasCerrarFormulario() {
+        panelFiltrosController.actualizarCategorias();
         actualizarTabla();
     }
 
