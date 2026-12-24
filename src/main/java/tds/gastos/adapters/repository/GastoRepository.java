@@ -37,9 +37,9 @@ public interface GastoRepository {
 
     /**
      * Elimina un gasto del repositorio.
-     * Si ya no existe, no realiza ninguna operación.
      *
      * @param gasto Gasto que se desea eliminar.
+     * @throws ElementoNoEncontradoException si el gasto no existe.
      * @throws ErrorPersistenciaException si ocurre un error de persistencia.
      */
     void removeGasto(Gasto gasto)
@@ -50,8 +50,8 @@ public interface GastoRepository {
      *
      * @param gasto Gasto con los nuevos valores.
      * @return Gasto actualizado.
-     * @throws ErrorPersistenciaException si ocurre un error
-     *         o el gasto no existe.
+     * @throws ElementoNoEncontradoException si el gasto no existe.
+     * @throws ErrorPersistenciaException si ocurre un error de persistencia.
      */
     Gasto updateGasto(Gasto gasto)
             throws ErrorPersistenciaException, ElementoNoEncontradoException;

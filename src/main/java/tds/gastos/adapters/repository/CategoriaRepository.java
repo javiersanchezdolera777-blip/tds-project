@@ -1,4 +1,4 @@
-package tds.gastos.adapters.repository.impl;
+package tds.gastos.adapters.repository;
 
 import java.util.List;
 

@@ -8,6 +8,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+import tds.gastos.adapters.repository.CategoriaRepository;
 import tds.gastos.adapters.repository.exceptions.ElementoExistenteException;
 import tds.gastos.adapters.repository.exceptions.ElementoNoEncontradoException;
 import tds.gastos.adapters.repository.exceptions.ErrorPersistenciaException;
