@@ -35,3 +35,9 @@ Aquí vamos apuntando las decisiones según las tomamos.
 ## Categorías
 
 - Las categorías predefinidas las crea `ControladorGastos` al arrancar, solo si no existen. Así funciona igual con SQLite y en memoria. Llevan el atributo `predefinida` y no se pueden editar ni borrar.
+
+## Filtros
+
+- `FiltroGastos` guarda las condiciones y decide si un gasto las cumple (experto en información). El controlador solo recorre la lista con `filter(filtro::cumple)`.
+- Los meses valen para cualquier año. Para un año concreto se combinan con el intervalo de fechas.
+- El panel de filtros es una vista aparte que avisa de los cambios con una propiedad de JavaFX (Observador). Así la tabla y los gráficos usan el mismo filtro.

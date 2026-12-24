@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import tds.gastos.adapters.repository.impl.CategoriaRepositorySQLiteImpl;
 import tds.gastos.adapters.repository.impl.GastoRepositoryMemoriaImpl;
 import tds.gastos.adapters.repository.impl.GastoRepositorySQLiteImpl;
 import tds.gastos.negocio.modelo.Categoria;
+import tds.gastos.negocio.modelo.FiltroGastos;
 import tds.gastos.negocio.modelo.Gasto;
 
 class ControladorGastosTest {
@@ -67,6 +69,18 @@ class ControladorGastosTest {
         Gasto reciente = controlador.registrarGasto(2, FECHA, categoria, "");
 
         assertEquals(List.of(reciente, antiguo), controlador.getGastos());
+    }
+
+    @Test
+    void getGastosConFiltroDevuelveSoloLosQueLoCumplen() throws Exception {
+        Categoria transporte = controlador.getCategorias().get(2);
+        controlador.registrarGasto(1, FECHA, categoria, "");
+        Gasto metro = controlador.registrarGasto(2, FECHA, transporte, "Metro");
+
+        FiltroGastos filtro = new FiltroGastos(Set.of(), null, null, Set.of(transporte));
+
+        assertEquals(List.of(metro), controlador.getGastos(filtro));
+        assertEquals(2, controlador.getGastos(FiltroGastos.sinFiltro()).size());
     }
 
     @Test
