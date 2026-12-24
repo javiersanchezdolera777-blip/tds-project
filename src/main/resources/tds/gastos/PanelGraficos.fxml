@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="tds.gastos.vista.PanelGraficosController">
+   <HBox fx:id="graficos" spacing="10.0">
+      <BarChart fx:id="graficoBarras" title="Total por categoría" animated="false" legendVisible="false" HBox.hgrow="ALWAYS">
+         <xAxis>
+            <CategoryAxis animated="false" tickLabelRotation="-35.0" />
+         </xAxis>
+         <yAxis>
+            <NumberAxis label="Euros" animated="false" />
+         </yAxis>
+      </BarChart>
+      <!-- Los nombres van en la leyenda, para que no se corten -->
+      <PieChart fx:id="graficoCircular" title="Reparto" animated="false" labelsVisible="false" legendSide="BOTTOM" HBox.hgrow="ALWAYS" />
+   </HBox>
+   <Label fx:id="avisoVacio" text="No hay gastos que mostrar" />
+</StackPane>

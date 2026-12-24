@@ -2,7 +2,10 @@ package tds.gastos.negocio.controladores;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import com.google.common.base.Preconditions;
 
@@ -48,6 +51,18 @@ public class ControladorGastos {
         return getGastos().stream()
                 .filter(filtro::cumple)
                 .toList();
+    }
+
+    /** Suma lo gastado en cada categoría, de la que más a la que menos, con los gastos del filtro. */
+    public Map<Categoria, Double> getTotalPorCategoria(FiltroGastos filtro) throws ErrorPersistenciaException {
+        Map<Categoria, Double> totales = getGastos(filtro).stream()
+                .collect(Collectors.groupingBy(Gasto::getCategoria, Collectors.summingDouble(Gasto::getImporte)));
+        // LinkedHashMap conserva el orden en que se añaden
+        Map<Categoria, Double> ordenados = new LinkedHashMap<>();
+        totales.entrySet().stream()
+                .sorted(Map.Entry.<Categoria, Double>comparingByValue().reversed())
+                .forEach(e -> ordenados.put(e.getKey(), e.getValue()));
+        return ordenados;
     }
 
     /** Busca un gasto por su id (lo necesita la línea de comandos). */
