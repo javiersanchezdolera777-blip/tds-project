@@ -25,7 +25,7 @@ import tds.gastos.negocio.modelo.FiltroGastos;
 import tds.gastos.negocio.modelo.Gasto;
 
 /**
- * Controlador de la ventana principal (tabla de gastos).
+ * Controlador de la ventana principal: la tabla de gastos y los paneles de filtros y gráficos.
  */
 public class VentanaPrincipalController {
 
@@ -39,8 +39,9 @@ public class VentanaPrincipalController {
     @FXML private TableColumn<Gasto, String> colDescripcion;
     @FXML private Button botonEditar;
     @FXML private Button botonBorrar;
-    // JavaFX rellena este campo con el controlador del fx:include "panelFiltros"
+    // JavaFX rellena estos campos con los controladores de los fx:include
     @FXML private PanelFiltrosController panelFiltrosController;
+    @FXML private PanelGraficosController panelGraficosController;
 
     private final Label avisoTablaVacia = new Label();
 
@@ -51,8 +52,8 @@ public class VentanaPrincipalController {
     @FXML
     private void initialize() {
         configurarTabla();
-        panelFiltrosController.filtroProperty().addListener((obs, antes, ahora) -> actualizarTabla());
-        actualizarTabla();
+        panelFiltrosController.filtroProperty().addListener((obs, antes, ahora) -> actualizarVistas());
+        actualizarVistas();
     }
 
     private void configurarTabla() {
@@ -96,13 +97,15 @@ public class VentanaPrincipalController {
         };
     }
 
-    private void actualizarTabla() {
+    // La tabla y los gráficos muestran siempre los gastos del mismo filtro
+    private void actualizarVistas() {
         FiltroGastos filtro = panelFiltrosController.filtroProperty().get();
         avisoTablaVacia.setText(filtro.estaVacio()
                 ? "Todavía no hay gastos" : "Ningún gasto cumple los filtros");
         try {
             tablaGastos.getItems().setAll(controlador.getGastos(filtro));
             tablaGastos.sort(); // mantiene el orden si el usuario ha pulsado una columna
+            panelGraficosController.mostrar(controlador.getTotalPorCategoria(filtro));
         } catch (ErrorPersistenciaException e) {
             log.error("Error al leer los gastos", e);
             Dialogos.mostrarError("No se han podido leer los gastos.");
@@ -124,7 +127,7 @@ public class VentanaPrincipalController {
     // En el formulario también se pueden crear categorías
     private void trasCerrarFormulario() {
         panelFiltrosController.actualizarCategorias();
-        actualizarTabla();
+        actualizarVistas();
     }
 
     @FXML
@@ -143,7 +146,7 @@ public class VentanaPrincipalController {
             log.error("Error al borrar el gasto", e);
             Dialogos.mostrarError("No se ha podido borrar el gasto.");
         }
-        actualizarTabla();
+        actualizarVistas();
     }
 
     @FXML

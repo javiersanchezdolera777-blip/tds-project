@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -81,6 +82,31 @@ class ControladorGastosTest {
 
         assertEquals(List.of(metro), controlador.getGastos(filtro));
         assertEquals(2, controlador.getGastos(FiltroGastos.sinFiltro()).size());
+    }
+
+    @Test
+    void getTotalPorCategoriaSumaYOrdenaDeMayorAMenor() throws Exception {
+        Categoria transporte = controlador.getCategorias().get(2);
+        controlador.registrarGasto(10, FECHA, categoria, "");
+        controlador.registrarGasto(20, FECHA, transporte, "");
+        controlador.registrarGasto(5.5, FECHA, transporte, "");
+
+        Map<Categoria, Double> totales = controlador.getTotalPorCategoria(FiltroGastos.sinFiltro());
+
+        assertEquals(List.of(transporte, categoria), List.copyOf(totales.keySet()));
+        assertEquals(25.5, totales.get(transporte), 0.001);
+        assertEquals(10, totales.get(categoria), 0.001);
+    }
+
+    @Test
+    void getTotalPorCategoriaRespetaElFiltro() throws Exception {
+        Categoria transporte = controlador.getCategorias().get(2);
+        controlador.registrarGasto(10, FECHA, categoria, "");
+        controlador.registrarGasto(20, FECHA, transporte, "");
+
+        FiltroGastos filtro = new FiltroGastos(Set.of(), null, null, Set.of(categoria));
+
+        assertEquals(Map.of(categoria, 10.0), controlador.getTotalPorCategoria(filtro));
     }
 
     @Test
