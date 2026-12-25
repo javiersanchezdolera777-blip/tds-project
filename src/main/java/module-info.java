@@ -4,6 +4,7 @@ module es.um.tds.gastos {
     requires java.sql;
     requires org.apache.logging.log4j;
     requires com.google.common;
+    requires com.calendarfx.view;
 
     // FXML necesita acceder a los controladores de las vistas
     opens tds.gastos.vista to javafx.fxml;
