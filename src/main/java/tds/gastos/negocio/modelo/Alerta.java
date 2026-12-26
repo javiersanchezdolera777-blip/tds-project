@@ -1,7 +1,5 @@
 package tds.gastos.negocio.modelo;
 
-import com.google.common.base.Preconditions;
-
 public class Alerta {
 	private Integer id;
     private final double limite;
@@ -14,23 +12,21 @@ public class Alerta {
     }
     
     
-    public Alerta(Integer id, double limite,
-            PeriodicidadAlerta periodicidad, Categoria categoria) {
+    public Alerta(Integer id, double limite, PeriodicidadAlerta periodicidad, Categoria categoria) {
 
-        Preconditions.checkArgument(
-                id == null || id > 0,
-                "El id de la alerta debe ser positivo"
-        );
+        if (id != null && id <= 0) {
+            throw new IllegalArgumentException(
+                    "El id de la alerta debe ser positivo");
+        }
 
-        Preconditions.checkArgument(
-                Double.isFinite(limite) && limite > 0,
-                "El límite de gasto debe ser un número estrictamente mayor que 0"
-        );
-
-        Preconditions.checkNotNull(
-                periodicidad,
-                "La periodicidad de la alerta no puede ser nula"
-        );
+        if (!Double.isFinite(limite) || limite <= 0) {
+            throw new IllegalArgumentException(
+                    "El limite de gasto debe ser un número estrictamente mayor que 0");
+        }
+        if (periodicidad ==null) {
+            throw new NullPointerException(
+                    "La periodicidad de la alerta no puede ser nula");
+        }
 
         this.id = id;
         this.limite = limite;
