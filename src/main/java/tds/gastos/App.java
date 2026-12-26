@@ -28,6 +28,10 @@ public class App extends Application {
     }
 
     public static void main(String[] args) {
-        launch();
+        if (args.length > 0 && "--cli".equalsIgnoreCase(args[0])) {
+            AppCLI.main(args);
+            return;
+        }
+        launch(args);
     }
 }
