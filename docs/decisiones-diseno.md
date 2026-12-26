@@ -42,3 +42,9 @@ Aquí vamos apuntando las decisiones según las tomamos.
 - `FiltroGastos` guarda las condiciones y decide si un gasto las cumple (experto en información). El controlador solo recorre la lista con `filter(filtro::cumple)`.
 - Los meses valen para cualquier año. Para un año concreto se combinan con el intervalo de fechas.
 - El panel de filtros es una vista aparte que avisa de los cambios con una propiedad de JavaFX (Observador). Así la tabla y los gráficos usan el mismo filtro.
+
+## Gráficos y calendario
+
+- La tabla, los gráficos y el calendario son pestañas de la misma ventana y reciben los gastos ya filtrados. Los paneles solo dibujan lo que les llega.
+- El calendario es solo de consulta. CalendarFX permite crear y mover entradas, pero lo hemos desactivado para que los gastos se cambien desde un único sitio.
+- Cada categoría es un calendario de CalendarFX, porque ahí el color va por calendario.
