@@ -13,6 +13,12 @@
 - [3. Filtros](#3-filtros)
 - [4. Gráficos](#4-gráficos)
 - [5. Calendario](#5-calendario)
+- [6. Cuentas compartidas](#6-cuentas-compartidas)
+  - [a) Abrir la gestión de cuentas](#a-abrir-la-gestión-de-cuentas)
+  - [b) Crear una cuenta compartida](#b-crear-una-cuenta-compartida)
+  - [c) Añadir, editar y borrar gastos compartidos](#c-añadir-editar-y-borrar-gastos-compartidos)
+  - [d) Borrar una cuenta](#d-borrar-una-cuenta)
+- [7. Línea de comandos (CLI)](#7-línea-de-comandos-cli)
 
 ## Índice de imágenes
 
@@ -26,10 +32,13 @@
 - Figura 8: Gráficos por categoría
 - Figura 9: Calendario de gastos
 - Figura 10: Lista de gastos de un día
+- Figura 11: Ventana de cuentas compartidas con saldos y gastos
+- Figura 12: Formulario para crear una cuenta compartida por porcentajes
+- Figura 13: Formulario para registrar un gasto compartido
 
 ## Introducción
 
-La aplicación sirve para llevar el control de los gastos personales. Tiene una sola ventana con el panel de filtros arriba y tres pestañas debajo: **Tabla**, **Gráficos** y **Calendario**. Las tres muestran los mismos gastos, cada una a su manera.
+La aplicación sirve para llevar el control de los gastos personales y de cuentas de gasto compartidas. La ventana principal tiene el panel de filtros arriba y tres pestañas debajo: **Tabla**, **Gráficos** y **Calendario**. Además, desde el menú superior se accede a las cuentas compartidas y también dispone de una interfaz por línea de comandos para gestionar gastos personales.
 
 Los datos se guardan solos cada vez que se crea, se edita o se borra un gasto. No hace falta guardar nada aparte.
 
@@ -146,3 +155,74 @@ Al pulsar el número de un día se abre la lista de sus gastos. También sirve c
 *Figura 10: Lista de gastos de un día*
 
 El calendario es solo para consultar. Los gastos se crean y se cambian en la pestaña **Tabla**.
+
+## 6. Cuentas compartidas
+
+### a) Abrir la gestión de cuentas
+
+Desde la ventana principal abrimos **Cuentas > Cuentas compartidas...**.
+
+![Ventana de cuentas compartidas con saldos y gastos](imágenes/11-cuentas-compartidas.png)
+
+*Figura 11: Ventana de cuentas compartidas con saldos y gastos*
+
+A la izquierda aparece el listado de cuentas creadas. Al seleccionar una, a la derecha se muestra:
+- El resumen de la cuenta (tipo de reparto, número de participantes y total gastado).
+- La tabla de **Saldos de los participantes**, indicando la cuota de cada persona, su saldo y si **Le deben** (en verde), **Debe al grupo** (en rojo) o está **Al día**.
+- La tabla de **Gastos de la cuenta**, ordenados del más reciente al más antiguo.
+
+### b) Crear una cuenta compartida
+
+Pulsamos **Nueva cuenta** y rellenamos el formulario:
+
+![Formulario para crear una cuenta compartida por porcentajes](imágenes/12-nueva-cuenta.png)
+
+*Figura 12: Formulario para crear una cuenta compartida por porcentajes*
+
+| Campo | Obligatorio | Qué se pone |
+|---|---|---|
+| Nombre | Sí | Nombre único para identificar la cuenta |
+| Reparto | Sí | **Equitativo** (divide el 100 % a partes iguales) o **Por porcentajes** (cada persona lleva un porcentaje propio y entre todos deben sumar 100 %) |
+| Participantes | Sí | Mínimo 2 personas con nombre distinto. Una vez creada la cuenta no se pueden añadir ni quitar |
+| ¿Cuál eres tú? | No | Permite indicar qué participante corresponde al usuario local de la aplicación |
+
+En el modo **Por porcentajes**, el indicador inferior muestra la suma actual y se puede hacer doble clic sobre cualquier participante de la tabla para corregir su porcentaje antes de guardar.
+
+### c) Añadir, editar y borrar gastos compartidos
+
+Con una cuenta seleccionada, pulsamos **Nuevo gasto**:
+
+![Formulario para registrar un gasto compartido](imágenes/13-nuevo-gasto-compartido.png)
+
+*Figura 13: Formulario para registrar un gasto compartido*
+
+| Campo | Obligatorio | Qué se pone |
+|---|---|---|
+| Pagador | Sí | Participante de la cuenta que realizó el pago |
+| Importe | Sí | Un número mayor que 0, con coma o punto y como mucho dos decimales |
+| Fecha | Sí | Se elige en el calendario. Por defecto, hoy |
+| Categoría | Sí | Una de la lista, o una nueva con el botón **Nueva...** |
+| Descripción | No | Texto libre |
+
+Para **editar** un gasto compartido hacemos doble clic sobre él o lo seleccionamos y pulsamos **Editar**. Para **borrarlo**, lo seleccionamos y pulsamos **Borrar** (pide confirmación). Cada vez que se añade, edita o borra un gasto, los saldos de todos los participantes se recalculan al momento.
+
+### d) Borrar una cuenta
+
+Seleccionamos la cuenta en la lista de la izquierda y pulsamos **Borrar**. Se pide confirmación porque se eliminan también todos sus gastos asociados y no se puede deshacer.
+
+## 7. Línea de comandos (CLI)
+
+La aplicación incluye una consola interactiva para gestionar gastos personales sin abrir la interfaz gráfica. Comparte la misma base de datos `gestion-gastos.db`, de modo que los cambios hechos desde consola aparecen inmediatamente en la ventana principal y viceversa.
+
+Se puede iniciar ejecutando la clase `tds.gastos.AppCLI` o lanzando `tds.gastos.App` con el argumento `--cli`.
+
+| Comando | Qué hace |
+|---|---|
+| `listar` | Muestra todos los gastos registrados y el importe total |
+| `nuevo` | Guía paso a paso para registrar un gasto nuevo (importe, fecha, categoría y descripción) |
+| `editar <id>` | Permite modificar los campos de un gasto existente dejando en blanco los que no cambian |
+| `borrar <id>` | Elimina el gasto con ese identificador |
+| `categorias` | Lista las categorías disponibles |
+| `nueva-categoria [nombre]` | Crea una categoría nueva |
+| `ayuda` | Muestra el listado de comandos |
+| `salir` | Cierra la línea de comandos |
