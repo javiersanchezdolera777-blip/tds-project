@@ -41,7 +41,7 @@
    <HBox spacing="8.0" alignment="CENTER_LEFT">
       <TextField fx:id="campoNombreParticipante" promptText="Nombre del participante"
                  HBox.hgrow="ALWAYS" onAction="#anadirParticipante" />
-      <TextField fx:id="campoPorcentaje" prefWidth="90.0" promptText="%"
+      <TextField fx:id="campoPorcentaje" prefWidth="90.0" promptText="Auto"
                  onAction="#anadirParticipante" />
       <Button text="Añadir" onAction="#anadirParticipante" />
       <Button fx:id="botonQuitar" text="Quitar" onAction="#quitarParticipante" />

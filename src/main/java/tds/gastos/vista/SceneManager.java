@@ -8,7 +8,9 @@ import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import tds.gastos.App;
+import tds.gastos.negocio.modelo.CuentaCompartida;
 import tds.gastos.negocio.modelo.Gasto;
+import tds.gastos.negocio.modelo.GastoCompartido;
 
 /**
  * Se encarga de cargar las vistas FXML y de la navegación entre ellas.
@@ -16,6 +18,7 @@ import tds.gastos.negocio.modelo.Gasto;
 public class SceneManager {
 
     private Stage stage;
+    private Stage ventanaCuentas;
     private Scene escenaActual;
 
     public void inicializar(Stage stage) {
@@ -37,6 +40,53 @@ public class SceneManager {
         showFormularioGasto("Editar gasto", gasto);
     }
 
+    /** Abre la ventana de gestión de cuentas compartidas y espera a que se cierre. */
+    public void showCuentasCompartidas() {
+        try {
+            Parent root = crearLoader("VentanaCuentas").load();
+            Stage ventana = new Stage();
+            ventana.setTitle("Cuentas compartidas");
+            ventana.initOwner(stage);
+            ventana.initModality(Modality.WINDOW_MODAL);
+            ventana.setMinWidth(860.0);
+            ventana.setMinHeight(560.0);
+            ventana.setScene(new Scene(root));
+
+            ventanaCuentas = ventana;
+            try {
+                ventana.showAndWait();
+            } finally {
+                ventanaCuentas = null;
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("No se ha podido cargar VentanaCuentas", e);
+        }
+    }
+
+    /** Abre el formulario para crear una cuenta compartida y devuelve la creada (o null si se cancela). */
+    public CuentaCompartida showNuevaCuenta() {
+        try {
+            FXMLLoader loader = crearLoader("FormularioCuenta");
+            Parent root = loader.load();
+            FormularioCuentaController formulario = loader.getController();
+
+            abrirModalFijo("Nueva cuenta compartida", root);
+            return formulario.getCuentaCreada();
+        } catch (IOException e) {
+            throw new RuntimeException("No se ha podido cargar FormularioCuenta", e);
+        }
+    }
+
+    /** Abre el formulario para registrar un gasto en una cuenta compartida. */
+    public void showNuevoGastoCompartido(CuentaCompartida cuenta) {
+        showFormularioGastoCompartido("Nuevo gasto compartido", cuenta, null);
+    }
+
+    /** Abre el formulario para editar un gasto existente de una cuenta compartida. */
+    public void showEditarGastoCompartido(CuentaCompartida cuenta, GastoCompartido gasto) {
+        showFormularioGastoCompartido("Editar gasto compartido", cuenta, gasto);
+    }
+
     private void showFormularioGasto(String titulo, Gasto gasto) {
         try {
             FXMLLoader loader = crearLoader("FormularioGasto");
@@ -45,18 +95,40 @@ public class SceneManager {
                 FormularioGastoController formulario = loader.getController();
                 formulario.editar(gasto);
             }
-
-            // Ventana modal: no deja tocar la principal hasta que se cierra
-            Stage ventana = new Stage();
-            ventana.setTitle(titulo);
-            ventana.initOwner(stage);
-            ventana.initModality(Modality.WINDOW_MODAL);
-            ventana.setResizable(false);
-            ventana.setScene(new Scene(root));
-            ventana.showAndWait();
+            abrirModalFijo(titulo, root);
         } catch (IOException e) {
             throw new RuntimeException("No se ha podido cargar FormularioGasto", e);
         }
+    }
+
+    private void showFormularioGastoCompartido(String titulo, CuentaCompartida cuenta, GastoCompartido gasto) {
+        try {
+            FXMLLoader loader = crearLoader("FormularioGastoCompartido");
+            Parent root = loader.load();
+            FormularioGastoCompartidoController formulario = loader.getController();
+            if (gasto == null) {
+                formulario.inicializarParaCuenta(cuenta);
+            } else {
+                formulario.editar(cuenta, gasto);
+            }
+            abrirModalFijo(titulo, root);
+        } catch (IOException e) {
+            throw new RuntimeException("No se ha podido cargar FormularioGastoCompartido", e);
+        }
+    }
+
+    private void abrirModalFijo(String titulo, Parent root) {
+        Stage ventana = new Stage();
+        ventana.setTitle(titulo);
+        ventana.initOwner(ownerActual());
+        ventana.initModality(Modality.WINDOW_MODAL);
+        ventana.setResizable(false);
+        ventana.setScene(new Scene(root));
+        ventana.showAndWait();
+    }
+
+    private Stage ownerActual() {
+        return (ventanaCuentas != null) ? ventanaCuentas : stage;
     }
 
     private void cargarYMostrar(String fxml) {
