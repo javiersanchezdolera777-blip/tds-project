@@ -152,6 +152,13 @@ public class VentanaPrincipalController {
         }
         actualizarVistas();
     }
+    
+    @FXML
+    private void abrirCuentasCompartidas() {
+        configuracion.getSceneManager().showCuentasCompartidas();
+        // Desde gastos compartidos también se pueden crear categorías nuevas
+        panelFiltrosController.actualizarCategorias();
+    }
 
     @FXML
     private void salir() {

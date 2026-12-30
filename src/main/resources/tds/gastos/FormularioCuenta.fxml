@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="12.0" prefWidth="500.0"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="tds.gastos.vista.FormularioCuentaController">
+   <padding>
+      <Insets top="15.0" right="15.0" bottom="15.0" left="15.0" />
+   </padding>
+
+   <fx:define>
+      <ToggleGroup fx:id="grupoReparto" />
+   </fx:define>
+
+   <GridPane hgap="10.0" vgap="10.0">
+      <Label text="Nombre" />
+      <TextField fx:id="campoNombre" prefWidth="340.0" promptText="Ej: Piso, Viaje a Roma..."
+                 GridPane.columnIndex="1" />
+
+      <Label text="Reparto" GridPane.rowIndex="1" />
+      <HBox spacing="15.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+         <RadioButton fx:id="radioEquitativo" text="Equitativo" toggleGroup="$grupoReparto" selected="true" />
+         <RadioButton fx:id="radioPorcentajes" text="Por porcentajes" toggleGroup="$grupoReparto" />
+      </HBox>
+   </GridPane>
+
+   <Label text="Participantes (mínimo 2; no se podrán cambiar tras crear la cuenta)" />
+
+   <HBox spacing="8.0" alignment="CENTER_LEFT">
+      <TextField fx:id="campoNombreParticipante" promptText="Nombre del participante"
+                 HBox.hgrow="ALWAYS" onAction="#anadirParticipante" />
+      <TextField fx:id="campoPorcentaje" prefWidth="90.0" promptText="Auto"
+                 onAction="#anadirParticipante" />
+      <Button text="Añadir" onAction="#anadirParticipante" />
+      <Button fx:id="botonQuitar" text="Quitar" onAction="#quitarParticipante" />
+   </HBox>
+
+   <TableView fx:id="tablaParticipantes" prefHeight="170.0">
+      <columns>
+         <TableColumn fx:id="colNombre" text="Participante" prefWidth="300.0" />
+         <TableColumn fx:id="colPorcentaje" text="Porcentaje" prefWidth="150.0"
+                      style="-fx-alignment: CENTER-RIGHT;" />
+      </columns>
+   </TableView>
+
+   <Label fx:id="etiquetaResumen" textFill="#555555" />
+
+   <HBox spacing="10.0" alignment="CENTER_LEFT">
+      <Label text="¿Cuál eres tú? (opcional)" />
+      <ComboBox fx:id="campoUsuarioLocal" prefWidth="200.0" />
+   </HBox>
+
+   <Label fx:id="mensajeError" textFill="#c0392b" wrapText="true" />
+
+   <HBox spacing="10.0" alignment="CENTER_RIGHT">
+      <Button text="Cancelar" cancelButton="true" onAction="#cerrar" />
+      <Button text="Guardar" defaultButton="true" onAction="#guardar" />
+   </HBox>
+</VBox>

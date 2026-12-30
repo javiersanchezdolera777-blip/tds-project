@@ -32,6 +32,15 @@ Aquí vamos apuntando las decisiones según las tomamos.
 
 - En las alertas y gráficas personales solo cuenta la parte del gasto que le toca a cada usuario (100 € entre 4 son 25 € para cada uno).
 - Al importar una cuenta compartida que no existe, si no se puede identificar a todos sus miembros, se pide confirmación antes de crear usuarios.
+- Los miembros se modelan como `Participante` dentro de cada cuenta (lista inmutable una vez creada) sin una tabla global de usuarios. El atributo opcional `usuarioLocal` identifica qué participante es el usuario de la aplicación para poder proyectar su cuota con `getGastosProporcionalesUsuario()`.
+- `GastoCompartido` es una clase propia (en vez de heredar de `Gasto`) con su propia tabla en SQLite y referencia al pagador; así se evitan colisiones de identificadores y no se modifica el comportamiento de los gastos personales.
+- El reparto se modela explícitamente con el enumerado `TipoReparto` (`EQUITATIVO` o `PORCENTAJES`) para evitar errores de redondeo al dividir entre `N` participantes.
+- Los saldos de cada participante no se almacenan en base de datos, sino que `CuentaCompartida` los calcula dinámicamente a partir de sus gastos (experto en información). Así, editar o borrar un gasto mantiene los saldos siempre consistentes.
+
+## Línea de comandos (CLI)
+
+- `ConsolaGastos` reutiliza `ControladorGastos` y `ConfiguracionSQLiteImpl` sin arrancar JavaFX, compartiendo validaciones y la base de datos `gestion-gastos.db` con la interfaz gráfica.
+- Recibe la entrada (`Reader`) y la salida (`PrintWriter`) por constructor para poder probar sesiones interactivas con JUnit 5 sin depender de `System.in`.
 
 ## Categorías
 

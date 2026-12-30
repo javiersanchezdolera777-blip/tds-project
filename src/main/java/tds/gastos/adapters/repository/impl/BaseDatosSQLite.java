@@ -69,11 +69,43 @@ public class BaseDatosSQLite {
                 + "FOREIGN KEY (categoria_id) REFERENCES categoria(id)"
                 + ")";
 
+        String sqlCuentaCompartida = "CREATE TABLE IF NOT EXISTS cuenta_compartida ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "nombre TEXT NOT NULL COLLATE NOCASE UNIQUE, "
+                + "tipo_reparto TEXT NOT NULL"
+                + ")";
+
+        String sqlParticipante = "CREATE TABLE IF NOT EXISTS participante ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "cuenta_id INTEGER NOT NULL, "
+                + "nombre TEXT NOT NULL COLLATE NOCASE, "
+                + "porcentaje REAL NOT NULL, "
+                + "usuario_local INTEGER NOT NULL, "
+                + "FOREIGN KEY (cuenta_id) REFERENCES cuenta_compartida(id) ON DELETE CASCADE, "
+                + "UNIQUE (cuenta_id, nombre)"
+                + ")";
+
+        String sqlGastoCompartido = "CREATE TABLE IF NOT EXISTS gasto_compartido ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "cuenta_id INTEGER NOT NULL, "
+                + "importe REAL NOT NULL, "
+                + "fecha TEXT NOT NULL, "
+                + "descripcion TEXT NOT NULL, "
+                + "categoria_id INTEGER NOT NULL, "
+                + "pagador_id INTEGER NOT NULL, "
+                + "FOREIGN KEY (cuenta_id) REFERENCES cuenta_compartida(id) ON DELETE CASCADE, "
+                + "FOREIGN KEY (categoria_id) REFERENCES categoria(id), "
+                + "FOREIGN KEY (pagador_id) REFERENCES participante(id)"
+                + ")";
+
         try (Connection conexion = getConnection();
              Statement statement = conexion.createStatement()) {
 
             statement.execute(sqlCategoria);
             statement.execute(sqlGasto);
+            statement.execute(sqlCuentaCompartida);
+            statement.execute(sqlParticipante);
+            statement.execute(sqlGastoCompartido);
 
         } catch (SQLException e) {
             throw new ErrorPersistenciaException(e);
