@@ -22,11 +22,17 @@
       <VBox>
          <MenuBar>
             <Menu text="Archivo">
+          	  <MenuItem text="Importar gastos..."
+         		 onAction="#importarGastos"/>
                <MenuItem text="Salir" onAction="#salir" />
             </Menu>
             <Menu text="Cuentas">
                <MenuItem text="Cuentas compartidas..." onAction="#abrirCuentasCompartidas" />
             </Menu>
+            <Menu text="Alertas">
+   				 <MenuItem text="Alertas y notificaciones..."
+              onAction="#abrirAlertas"/>
+			</Menu>
          </MenuBar>
          <!-- El panel tiene su propio FXML y su propio controlador -->
          <fx:include fx:id="panelFiltros" source="PanelFiltros.fxml" />
