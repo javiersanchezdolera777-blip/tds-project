@@ -152,4 +152,40 @@ public class SceneManager {
         // Busca el fichero en src/main/resources/tds/gastos/
         return new FXMLLoader(App.class.getResource(fxml + ".fxml"));
     }
+    
+    public void showVentanaAlertas() {
+        try {
+            Parent root = crearLoader("VentanaAlertas").load();
+
+            Stage ventana = new Stage();
+            ventana.setTitle("Alertas y notificaciones");
+            ventana.initOwner(stage);
+            ventana.initModality(Modality.WINDOW_MODAL);
+            ventana.setMinWidth(850.0);
+            ventana.setMinHeight(550.0);
+            ventana.setScene(new Scene(root));
+            ventana.showAndWait();
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "No se ha podido cargar VentanaAlertas", e);
+        }
+    }
+    public void showImportarGastos() {
+        try {
+            Parent root= crearLoader("VentanaImportacion").load();
+            Stage ventana = new Stage();
+            ventana.setTitle("Importargastos");
+            ventana.initOwner(stage);
+            ventana.initModality(Modality.WINDOW_MODAL);
+            ventana.setMinWidth(1000.0);
+            ventana.setMinHeight(600.0);
+            ventana.setScene(new Scene(root));
+            ventana.showAndWait();
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "No se ha podido cargar VentanaImportacion", e);
+        }
+    }
 }

@@ -164,4 +164,13 @@ public class VentanaPrincipalController {
     private void salir() {
         Platform.exit();
     }
+    @FXML
+    private void abrirAlertas() {
+        configuracion.getSceneManager().showVentanaAlertas();
+    }
+    @FXML
+    private void importarGastos() {
+        configuracion.getSceneManager().showImportarGastos();
+        trasCerrarFormulario();
+    }
 }
