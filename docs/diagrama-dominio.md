@@ -2,17 +2,21 @@
 
 ## Introducción
 
-Este documento describe el modelo del dominio de **Gestión de Gastos**, recogiendo las clases y enumerados del paquete `tds.gastos.negocio.modelo`, sus atributos principales, responsabilidades y relaciones.
+Este documento describe el modelo del dominio de **Gestión de Gastos**, recogiendo sus clases principales, enumerados, atributos, responsabilidades y relaciones.
 
 El diagrama abarca los tres bloques funcionales del sistema:
-1. **Gastos personales y filtrado** (`Categoria`, `Gasto`, `FiltroGastos`), ya implementados.
-2. **Cuentas de gasto compartidas** (`CuentaCompartida`, `TipoReparto`, `Participante`, `GastoCompartido`), correspondientes al Bloque B.
-3. **Alertas y notificaciones** (`Alerta`, `Periodicidad`, `EstrategiaAlerta`, `Notificacion`), modelados a nivel conceptual a falta de ajustar nombres definitivos al integrar el Bloque C.
+
+1. **Gastos personales y filtrado** (`Categoria`, `Gasto`, `FiltroGastos`).
+2. **Cuentas de gasto compartidas** (`CuentaCompartida`, `TipoReparto`, `Participante`, `GastoCompartido`).
+3. **Alertas y notificaciones** (`Alerta`, `PeriodicidadAlerta`, `EvaluadorAlerta`, `MovimientoAlerta`, `Notificacion` y sus estrategias).
+
+Se representan los atributos y operaciones más relevantes para comprender el modelo, sin pretender enumerar todos los constructores, validaciones o métodos auxiliares.
 
 ## Diagrama
 
 ```mermaid
 classDiagram
+
     class Categoria {
         -Integer id
         -String nombre
@@ -30,6 +34,7 @@ classDiagram
         -Set~Month~ meses
         -LocalDate desde
         -LocalDate hasta
+        -Set~Categoria~ categorias
         +sinFiltro()$ FiltroGastos
         +estaVacio() boolean
         +cumple(Gasto) boolean
@@ -45,9 +50,9 @@ classDiagram
         -Integer id
         -String nombre
         -TipoReparto tipoReparto
-        +calcularSaldos() Map~Participante, Double~
+        +calcularSaldos() Map
         +calcularParte(GastoCompartido, Participante) double
-        +getGastosProporcionalesUsuario() List~Gasto~
+        +getGastosProporcionalesUsuario() List
     }
 
     class Participante {
@@ -62,9 +67,11 @@ classDiagram
         -double importe
         -LocalDateTime fecha
         -String descripcion
+        -Categoria categoria
+        -Participante pagador
     }
 
-    class Periodicidad {
+    class PeriodicidadAlerta {
         <<enumeration>>
         SEMANAL
         MENSUAL
@@ -73,69 +80,119 @@ classDiagram
     class Alerta {
         -Integer id
         -double limite
-        -Periodicidad periodicidad
-        +evaluar(List~Gasto~) boolean
+        -PeriodicidadAlerta periodicidad
+        -Categoria categoria
     }
 
-    class EstrategiaAlerta {
+    class MovimientoAlerta {
+        -LocalDate fecha
+        -double importe
+        -Categoria categoria
+    }
+
+    class EstrategiaPeriodoAlerta {
         <<interface>>
-        +calcularGastoPeriodo(List~Gasto~, LocalDate) double
+        +perteneceAlMismoPeriodo(LocalDate, LocalDate) boolean
     }
 
     class EstrategiaSemanal {
-        +calcularGastoPeriodo(List~Gasto~, LocalDate) double
+        +perteneceAlMismoPeriodo(LocalDate, LocalDate) boolean
     }
 
     class EstrategiaMensual {
-        +calcularGastoPeriodo(List~Gasto~, LocalDate) double
+        +perteneceAlMismoPeriodo(LocalDate, LocalDate) boolean
+    }
+
+    class EvaluadorAlerta {
+        -EstrategiaPeriodoAlerta estrategia
+        +calcularImporteAcumulado(Alerta, List, LocalDate) double
     }
 
     class Notificacion {
         -Integer id
         -LocalDateTime fecha
-        -String mensaje
+        -String detalleAlerta
+        -double importeAcumulado
         -boolean leida
-        +marcarLeida() void
+        +marcarComoLeida() void
     }
 
     Gasto "0..*" --> "1" Categoria : pertenece a
-    FiltroGastos "0..*" --> "0..*" Categoria : filtra por
-    FiltroGastos ..> Gasto : evalúa
+    FiltroGastos ..> Gasto : filtra
+    FiltroGastos ..> Categoria : utiliza criterios
 
-    CuentaCompartida --> "1" TipoReparto : usa
+    CuentaCompartida --> "1" TipoReparto : utiliza
     CuentaCompartida "1" *-- "2..*" Participante : formada por
     CuentaCompartida "1" *-- "0..*" GastoCompartido : registra
     GastoCompartido "0..*" --> "1" Categoria : pertenece a
     GastoCompartido "0..*" --> "1" Participante : pagado por
-    CuentaCompartida ..> Gasto : proyecta cuota usuario
+    CuentaCompartida ..> Gasto : proyecta cuota del usuario local
 
-    Alerta --> "1" Periodicidad : tiene
+    Alerta --> "1" PeriodicidadAlerta : periodicidad
     Alerta "0..*" --> "0..1" Categoria : aplica a
-    Alerta "1" --> "1" EstrategiaAlerta : calcula con
-    EstrategiaAlerta <|.. EstrategiaSemanal
-    EstrategiaAlerta <|.. EstrategiaMensual
-    Notificacion "0..*" --> "0..1" Alerta : generada por
+
+    EvaluadorAlerta ..> Alerta : evalua
+    EvaluadorAlerta ..> MovimientoAlerta : procesa
+    EvaluadorAlerta --> EstrategiaPeriodoAlerta : utiliza
+
+    EstrategiaPeriodoAlerta <|.. EstrategiaSemanal
+    EstrategiaPeriodoAlerta <|.. EstrategiaMensual
+
 ```
 
-*Figura 1: Diagrama de clases del dominio del proyecto*
+*Figura 1: Diagrama de clases del dominio del proyecto.*
 
 ## Explicación del modelo
 
 ### Gastos personales y filtrado
-- **`Categoria`**: clasifica tanto los gastos personales como los gastos de cuentas compartidas. La igualdad se define por su nombre normalizado (sin distinguir mayúsculas ni espacios sobrantes). Las categorías con `predefinida = true` se crean al arrancar si no existen y no pueden editarse ni borrarse.
+
+- **`Categoria`**: clasifica tanto los gastos personales como los gastos de cuentas compartidas. La igualdad se define por su nombre normalizado, sin distinguir mayúsculas ni espacios sobrantes. Las categorías con `predefinida = true` se crean al arrancar si no existen y no pueden editarse ni borrarse.
+
 - **`Gasto`**: representa un gasto personal con importe estrictamente positivo, fecha y hora obligatorias (`LocalDateTime`), categoría asociada y descripción opcional.
-- **`FiltroGastos`**: objeto inmutable que encapsula las condiciones de filtrado (conjunto de meses, intervalo cerrado `desde`/`hasta` y conjunto de categorías) y decide si un `Gasto` las cumple (patrón GRASP Experto en información).
+
+- **`FiltroGastos`**: objeto que encapsula las condiciones de filtrado (conjunto de meses, intervalo de fechas `desde`/`hasta` y categorías). Decide si un `Gasto` cumple las condiciones definidas, aplicando el patrón GRASP Experto en información.
 
 ### Cuentas de gasto compartidas
-- **`CuentaCompartida`**: agrupa a una lista **inmutable** de al menos dos `Participante`s (una vez creada la cuenta, no se pueden añadir ni eliminar miembros) y mantiene sus `GastoCompartido`s.
-- **`TipoReparto`**: distingue de forma explícita las dos modalidades soportadas:
-  - `EQUITATIVO`: cada uno de los `N` participantes asume el mismo porcentaje (`100 / N`).
-  - `PORCENTAJES`: se asigna un porcentaje positivo a cada participante y la suma total debe ser exactamente el `100 %`.
-- **`Participante`**: representa a cada miembro de una cuenta compartida por su nombre (único dentro de esa cuenta, siguiendo el enunciado sin necesidad de una tabla global de usuarios) y el porcentaje que asume. El atributo opcional `usuarioLocal` (como máximo un participante por cuenta; por ejemplo `"Me"` al importar desde CSV) permite identificar qué parte corresponde al usuario de la aplicación.
-- **`GastoCompartido`**: registra un gasto dentro de una cuenta concreta, siempre asociado a una `Categoria` y al `Participante` de la cuenta que realizó el pago.
-- **Saldos derivados**: el saldo de cada participante no se almacena como columna mutable, sino que se calcula en `calcularSaldos()` a partir de los gastos de la cuenta. Todos parten de `0.00 €`; por cada gasto de importe `I` pagado por `P`, cada participante `i` resta su cuota (`I * porcentaje_i / 100`) y el pagador suma `+I`. Así, la suma de saldos del grupo se mantiene en `0.00 €` y cualquier edición o borrado de un gasto compartido actualiza automáticamente los saldos.
-- **Integración con gráficas y alertas personales**: mediante `getGastosProporcionalesUsuario()`, una cuenta puede proyectar para el usuario local únicamente la fracción de importe que le corresponde de cada gasto compartido (por ejemplo, `25 €` de un gasto de `100 €` entre 4 personas), cumpliendo la decisión de diseño sin alterar los importes reales de la cuenta.
 
-### Alertas y notificaciones (diseño conceptual del Bloque C)
-- **`Alerta`**: define un límite de gasto (`limite > 0`), su `Periodicidad` (`SEMANAL` o `MENSUAL`) y, opcionalmente, una `Categoria`. Delega el cálculo del gasto acumulado del periodo en `EstrategiaAlerta` (patrón Estrategia).
-- **`Notificacion`**: registra los avisos generados al superar el límite de una alerta y su estado de lectura (`leida`). Su asociación con `Alerta` es `0..1` para conservar intacto el historial de notificaciones aunque el usuario elimine la alerta original.
+- **`CuentaCompartida`**: agrupa una lista inmutable de al menos dos participantes. Una vez creada la cuenta, no se pueden añadir ni eliminar miembros. Mantiene los gastos compartidos y permite calcular los saldos de sus participantes.
+
+- **`TipoReparto`**: distingue las dos modalidades de distribución soportadas:
+  - `EQUITATIVO`: cada uno de los `N` participantes asume la misma proporción del gasto.
+  - `PORCENTAJES`: se asigna un porcentaje a cada participante y la suma debe ser del 100 %.
+
+- **`Participante`**: representa a cada miembro de una cuenta compartida mediante su nombre y el porcentaje que asume. El atributo `usuarioLocal` permite identificar qué participante corresponde al usuario de la aplicación.
+
+- **`GastoCompartido`**: registra un gasto dentro de una cuenta concreta, asociado a una categoría y al participante que realizó el pago.
+
+- **Saldos derivados**: el saldo de cada participante no se almacena como un valor mutable en la base de datos, sino que se calcula mediante `calcularSaldos()` a partir de los gastos de la cuenta. Por cada gasto, cada participante asume su cuota correspondiente y el pagador recibe el importe que ha adelantado.
+
+- **Integración con gráficas y alertas personales**: mediante `getGastosProporcionalesUsuario()`, una cuenta puede proyectar únicamente la fracción de cada gasto que corresponde al usuario local. Por ejemplo, de un gasto de 100 € repartido equitativamente entre cuatro personas, se proyectan 25 € para el usuario. Esto permite utilizar los importes proporcionales sin alterar los gastos originales de la cuenta.
+
+### Alertas y notificaciones
+
+- **`Alerta`**: define un límite de gasto estrictamente positivo, una periodicidad (`SEMANAL` o `MENSUAL`) y, opcionalmente, una categoría. Si no tiene categoría asociada, se aplica a todos los movimientos del periodo.
+
+- **`PeriodicidadAlerta`**: enumerado que define las dos periodicidades disponibles para las alertas: semanal y mensual.
+
+- **`MovimientoAlerta`**: representa los datos necesarios para evaluar un movimiento dentro de una alerta: fecha, importe atribuido y categoría. Actúa como objeto intermedio para que el evaluador no dependa directamente de las implementaciones de gastos personales o compartidos.
+
+- **`EstrategiaPeriodoAlerta`**: interfaz del patrón Estrategia. Define la operación `perteneceAlMismoPeriodo()`, que permite determinar si una fecha de movimiento pertenece al mismo periodo que una fecha de referencia.
+
+- **`EstrategiaSemanal`**: implementación de la estrategia semanal. Considera que la semana comienza el lunes y termina el domingo.
+
+- **`EstrategiaMensual`**: implementación de la estrategia mensual. Utiliza el año y el mes de las fechas para determinar si pertenecen al mismo periodo.
+
+- **`EvaluadorAlerta`**: contexto del patrón Estrategia. Recibe una estrategia por constructor y calcula el importe acumulado de los movimientos que pertenecen al periodo de la alerta. También aplica el filtro de categoría cuando corresponde. El `ControladorAlertas` selecciona la estrategia adecuada según la periodicidad configurada.
+
+- **`Notificacion`**: registra los avisos generados al superar un límite. Almacena la fecha de generación, el detalle de la alerta, el importe acumulado y el estado de lectura (`leida`). Permite marcar la notificación como leída y conservar el historial.
+
+Las notificaciones guardan una descripción de la alerta que provocó el aviso, en lugar de mantener una asociación directa con la instancia de `Alerta`. Así, el historial puede conservarse aunque se elimine la alerta original.
+
+## Bibliografía
+
+- Enunciado del proyecto Gestión de Gastos, Tecnologías de Desarrollo de Software, Universidad de Murcia, curso 2026/2027.
+- `04-patrones-comportamiento.pdf`, diapositivas 11-13: patrón Estrategia.
+- `04-patrones-estructurales.pdf`, diapositivas 3-9: patrón Adaptador.
+- `04-patrones-creacion.pdf`, diapositivas 59-61 y 68: Método Factoría.
+- `07-persistencia-jdbc.pdf`, diapositivas 18-20: patrón Repositorio.
+- Aplicación TPV de las prácticas de la asignatura.
