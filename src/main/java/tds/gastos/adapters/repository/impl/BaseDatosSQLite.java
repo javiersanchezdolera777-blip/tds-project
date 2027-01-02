@@ -97,6 +97,22 @@ public class BaseDatosSQLite {
                 + "FOREIGN KEY (categoria_id) REFERENCES categoria(id), "
                 + "FOREIGN KEY (pagador_id) REFERENCES participante(id)"
                 + ")";
+        
+        String sqlAlerta = "CREATE TABLE IF NOT EXISTS alerta ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "limite REAL NOT NULL, "
+                + "periodicidad TEXT NOT NULL, "
+                + "categoria_id INTEGER, "
+                + "FOREIGN KEY (categoria_id) REFERENCES categoria(id)"
+                + ")";
+
+        String sqlNotificacion = "CREATE TABLE IF NOT EXISTS notificacion ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "fecha TEXT NOT NULL, "
+                + "detalle_alerta TEXT NOT NULL, "
+                + "importe_acumulado REAL NOT NULL, "
+                + "leida INTEGER NOT NULL"
+                + ")";
 
         try (Connection conexion = getConnection();
              Statement statement = conexion.createStatement()) {
@@ -106,6 +122,8 @@ public class BaseDatosSQLite {
             statement.execute(sqlCuentaCompartida);
             statement.execute(sqlParticipante);
             statement.execute(sqlGastoCompartido);
+            statement.execute(sqlAlerta);
+            statement.execute(sqlNotificacion);
 
         } catch (SQLException e) {
             throw new ErrorPersistenciaException(e);
