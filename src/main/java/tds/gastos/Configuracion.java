@@ -1,6 +1,7 @@
 package tds.gastos;
 
 import tds.gastos.negocio.controladores.ControladorGastos;
+import tds.gastos.negocio.controladores.ControladorAlertas;
 import tds.gastos.negocio.controladores.ControladorCuentas;
 import tds.gastos.vista.SceneManager;
 
@@ -30,5 +31,6 @@ public abstract class Configuracion {
     // Cada configuración crea el controlador con sus propios repositorios
     public abstract ControladorGastos getControladorGastos();
     public abstract ControladorCuentas getControladorCuentas();
+    public abstract ControladorAlertas getControladorAlertas();
 
 }

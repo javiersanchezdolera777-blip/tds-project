@@ -22,6 +22,7 @@ import tds.gastos.adapters.repository.exceptions.ErrorPersistenciaException;
 import tds.gastos.negocio.controladores.ControladorGastos;
 import tds.gastos.negocio.modelo.Categoria;
 import tds.gastos.negocio.modelo.Gasto;
+import tds.gastos.negocio.controladores.ControladorAlertas;
 
 /**
  * Controlador del formulario de gasto. Sirve para crear uno nuevo y para editar.
@@ -39,7 +40,9 @@ public class FormularioGastoController {
     @FXML private Label mensajeError;
 
     private final ControladorGastos controlador = Configuracion.getInstancia().getControladorGastos();
-
+    private final ControladorAlertas controladorAlertas =
+            Configuracion.getInstancia().getControladorAlertas();
+    
     private Gasto gastoEditado; // null si es un gasto nuevo
 
     @FXML
@@ -92,33 +95,55 @@ public class FormularioGastoController {
     @FXML
     private void guardar() {
         String textoImporte = campoImporte.getText().trim();
+
         if (!textoImporte.matches(FORMATO_IMPORTE)) {
             mensajeError.setText("Escribe un importe válido, por ejemplo 12,50.");
             return;
         }
+
         double importe = Double.parseDouble(textoImporte.replace(',', '.'));
+
         if (importe <= 0) {
             mensajeError.setText("El importe tiene que ser mayor que 0.");
             return;
         }
+
         if (campoFecha.getValue() == null) {
             mensajeError.setText("Elige una fecha.");
             return;
         }
+
         if (campoCategoria.getValue() == null) {
             mensajeError.setText("Elige una categoría.");
             return;
         }
 
         try {
+            LocalDateTime fecha = fechaConHora();
+
             if (gastoEditado == null) {
-                controlador.registrarGasto(importe, fechaConHora(), campoCategoria.getValue(),
+                controlador.registrarGasto(
+                        importe, fecha, campoCategoria.getValue(),
                         campoDescripcion.getText());
             } else {
-                controlador.modificarGasto(gastoEditado.getId(), importe, fechaConHora(),
+                controlador.modificarGasto(
+                        gastoEditado.getId(), importe, fecha,
                         campoCategoria.getValue(), campoDescripcion.getText());
             }
+
+            // Comprueba si el gasto ha provocado que se supere alguna alerta.
+            try {
+                controladorAlertas.evaluarAlertas(fecha.toLocalDate());
+            } catch (ErrorPersistenciaException e) {
+                log.error("El gasto se guardó, pero no se pudieron evaluar las alertas.", e);
+                cerrar();
+                Dialogos.mostrarError(
+                        "El gasto se ha guardado, pero no se han podido comprobar las alertas.");
+                return;
+            }
+
             cerrar();
+
         } catch (ElementoNoEncontradoException e) {
             mensajeError.setText("Ese gasto ya no existe.");
         } catch (ErrorPersistenciaException e) {
@@ -126,7 +151,6 @@ public class FormularioGastoController {
             mensajeError.setText("No se ha podido guardar el gasto.");
         }
     }
-
     // El formulario solo pide el día: al editar se conserva la hora que tenía el gasto
     private LocalDateTime fechaConHora() {
         LocalTime hora = (gastoEditado == null)

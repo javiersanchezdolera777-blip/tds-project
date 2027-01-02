@@ -25,6 +25,7 @@ import tds.gastos.negocio.modelo.Categoria;
 import tds.gastos.negocio.modelo.CuentaCompartida;
 import tds.gastos.negocio.modelo.GastoCompartido;
 import tds.gastos.negocio.modelo.Participante;
+import tds.gastos.negocio.controladores.ControladorAlertas;
 
 /**
  * Controlador del formulario modal para registrar o editar un gasto compartido.
@@ -43,6 +44,8 @@ public class FormularioGastoCompartidoController {
 
     private final ControladorCuentas controladorCuentas = Configuracion.getInstancia().getControladorCuentas();
     private final ControladorGastos controladorGastos = Configuracion.getInstancia().getControladorGastos();
+    private final ControladorAlertas controladorAlertas =
+            Configuracion.getInstancia().getControladorAlertas();
 
     private CuentaCompartida cuenta;
     private GastoCompartido gastoEditado; // null si es un gasto nuevo
@@ -114,11 +117,13 @@ public class FormularioGastoCompartidoController {
             mensajeError.setText("Elige quién ha pagado el gasto.");
             return;
         }
+
         String textoImporte = campoImporte.getText().trim();
         if (!textoImporte.matches(FORMATO_IMPORTE)) {
             mensajeError.setText("Escribe un importe válido, por ejemplo 12,50.");
             return;
         }
+
         double importe = Double.parseDouble(textoImporte.replace(',', '.'));
         if (importe <= 0) {
             mensajeError.setText("El importe tiene que ser mayor que 0.");
@@ -134,11 +139,13 @@ public class FormularioGastoCompartidoController {
         }
 
         try {
+            LocalDateTime fecha = fechaConHora();
+
             if (gastoEditado == null) {
                 controladorCuentas.registrarGastoCompartido(
                         cuenta.getId(),
                         importe,
-                        fechaConHora(),
+                        fecha,
                         campoCategoria.getValue(),
                         campoDescripcion.getText(),
                         campoPagador.getValue());
@@ -147,12 +154,25 @@ public class FormularioGastoCompartidoController {
                         cuenta.getId(),
                         gastoEditado.getId(),
                         importe,
-                        fechaConHora(),
+                        fecha,
                         campoCategoria.getValue(),
                         campoDescripcion.getText(),
                         campoPagador.getValue());
             }
+
+            // Evaluar también los importes proporcionales de gastos compartidos.
+            try {
+                controladorAlertas.evaluarAlertas(fecha.toLocalDate());
+            } catch (ErrorPersistenciaException e) {
+                log.error("Gasto compartido guardado, pero no se pudieron evaluar las alertas.", e);
+                cerrar();
+                Dialogos.mostrarError(
+                        "El gasto se ha guardado, pero no se han podido comprobar las alertas.");
+                return;
+            }
+
             cerrar();
+
         } catch (ElementoNoEncontradoException e) {
             mensajeError.setText("La cuenta o el gasto ya no existen.");
         } catch (IllegalArgumentException e) {
@@ -162,7 +182,6 @@ public class FormularioGastoCompartidoController {
             mensajeError.setText("No se ha podido guardar el gasto compartido.");
         }
     }
-
     private LocalDateTime fechaConHora() {
         LocalTime hora = (gastoEditado == null)
                 ? LocalTime.now().truncatedTo(ChronoUnit.MINUTES)
